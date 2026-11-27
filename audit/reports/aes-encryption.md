@@ -4,7 +4,7 @@ Date: 2026-11-27. Status: audited; blockers and majors fixed, Node mirror audit 
 
 ## Verdict
 
-Two major issues were fixed: a crafted envelope could set an arbitrarily large PBKDF2 iteration count and freeze the tab, and the landing copy made security and compatibility claims the tool cannot support. A 2,000,000-character cap, a 600,000-iteration default, decrypt-mode slider honesty, UTF-8 byte counts, specific envelope errors and the a11y wiring were also fixed. The remaining items are accepted residuals (no dedicated guide, text-only scope, no passphrase strength meter, strict envelope format).
+Five major issues were fixed: a crafted envelope could set an arbitrarily large PBKDF2 iteration count and freeze the tab; the landing copy made security and compatibility claims the tool cannot support; the PBKDF2 default was below current guidance; there was no input cap; and the decrypt-mode slider implied a setting that decryption ignores. The a11y wiring, UTF-8 byte counts, specific envelope errors and Clear/Use-as-input were also fixed. The remaining items are accepted residuals (no dedicated guide, text-only scope, no passphrase strength meter, strict envelope format).
 
 ## The judges' consensus
 
