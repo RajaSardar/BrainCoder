@@ -2359,45 +2359,53 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
     ]
   },
   "aes-encryption": {
-    "longDescription": "<p>The BrainCoder AES Encrypt & Decrypt tool provides symmetric encryption using the Advanced Encryption Standard (AES) — the same algorithm protecting everything from HTTPS connections to government classified data. Enter your plaintext, provide a passphrase, and the tool encrypts your data into an unreadable ciphertext using AES-GCM with PBKDF2 key derivation.</p>\n<p>Security is handled properly: your passphrase is stretched through thousands of PBKDF2 iterations to derive a secure encryption key, and a unique initialization vector (IV) is generated for each encryption operation. This means even encrypting the same text with the same password produces different ciphertext, which is a hallmark of secure encryption. The tool uses the Web Crypto API — the same cryptographic engine in your browser.</p>\n<p>All encryption and decryption happens locally. Your plaintext, passphrase, and ciphertext never leave your browser. This makes it suitable for encrypting sensitive notes, passwords, API keys, or any data you want to protect before storing it in a file, email, or cloud service.",
+    "longDescription": "<p>The BrainCoder AES Encrypt &amp; Decrypt tool encrypts text with AES-256-GCM, the authenticated cipher used by TLS and standardized by NIST. Enter your plaintext, choose a passphrase, and the tool derives a 256-bit key with PBKDF2-HMAC-SHA256, then returns a self-contained JSON envelope containing the version, iteration count, salt, IV, and Base64 ciphertext.</p>\n<p>A fresh 16-byte salt and 12-byte IV are generated with the browser's cryptographic random source for every encryption, so encrypting the same text twice produces different envelopes. GCM authentication means a modified envelope fails to decrypt instead of returning tampered plaintext. The default PBKDF2 iteration count is 600,000 (configurable from 10,000 to 1,000,000); the count is stored in the envelope, so decryption does not depend on the current slider position.</p>\n<p>All encryption and decryption happen locally through the Web Crypto API. Your plaintext, passphrase, and ciphertext never leave your browser. Treat the envelope as sensitive: anyone who has it can attempt an offline passphrase guess, so use a long, unique passphrase and store it separately. There is no recovery if the passphrase is lost.</p>",
     "features": [
-      "AES-256-GCM encryption (military-grade security)",
-      "PBKDF2 key derivation with configurable iterations",
-      "Unique IV generated for each encryption operation",
-      "Compatible with other AES-GCM implementations",
-      "Outputs ciphertext as Base64 for easy storage",
+      "AES-256-GCM authenticated encryption",
+      "PBKDF2-HMAC-SHA256 key derivation (600,000 iterations by default)",
+      "Random 16-byte salt and 12-byte IV for every encryption",
+      "Self-describing JSON envelope (version, iterations, salt, IV, ciphertext)",
+      "Tamper-evident: modified envelopes fail GCM authentication",
       "Zero data transmission — entirely in-browser"
     ],
     "howTo": [
       {
         "step": "Enter plaintext",
-        "description": "Type or paste the text you want to encrypt into the plaintext field. This could be a password, API key, private note, or any sensitive data."
+        "description": "Type or paste the text you want to encrypt. This tool handles text only — use a dedicated file-encryption tool for documents and archives."
       },
       {
         "step": "Provide a strong passphrase",
-        "description": "Enter a passphrase that will be used to derive the encryption key. Use a strong, unique passphrase — the security of your encrypted data depends on it."
+        "description": "Use a long, unique passphrase. It is the only secret protecting the envelope, and there is no recovery if you forget it."
+      },
+      {
+        "step": "Choose iterations (encrypt only)",
+        "description": "Leave the PBKDF2 slider at the 600,000 default unless you have a reason to change it. Higher counts slow both encryption and passphrase guessing. The chosen count is written into the envelope."
       },
       {
         "step": "Click Encrypt",
-        "description": "The tool derives an AES-256 key from your passphrase using PBKDF2, generates a random IV, and produces an encrypted ciphertext output."
+        "description": "The tool derives an AES-256 key, generates a random salt and IV, and produces a JSON envelope. Copy or store the envelope; the plaintext is not included."
       },
       {
-        "step": "Copy and store the ciphertext",
-        "description": "Copy the Base64-encoded ciphertext and store it safely. To decrypt later, paste the ciphertext, enter the same passphrase, and click Decrypt."
+        "step": "Decrypt later",
+        "description": "Switch to Decrypt, paste the complete JSON envelope, enter the same passphrase, and click Decrypt. The iteration count is read from the envelope, so the slider is not used."
       }
     ],
     "faq": [
       {
         "question": "How strong is AES-256 encryption?",
-        "answer": "AES-256 is considered quantum-resistant and is approved by the NSA for TOP SECRET classified information. Brute-forcing AES-256 would require more energy than exists in the known universe. Your data is safe from computational attacks."
+        "answer": "AES-256-GCM is a widely standardized authenticated cipher with no practical brute-force attack against the cipher itself. The weak point is your passphrase: anyone with the envelope can guess offline, slowed only by PBKDF2 and their hardware. A long, random passphrase matters more than the iteration count. No tool can make a short or reused passphrase safe."
       },
       {
         "question": "What if I forget my passphrase?",
-        "answer": "There is no recovery mechanism. AES encryption with PBKDF2 key derivation is designed to be irrecoverable without the passphrase. If you forget it, the encrypted data is permanently inaccessible. Store your passphrase securely."
+        "answer": "There is no recovery mechanism or backdoor. AES encryption with PBKDF2 key derivation is designed to be irrecoverable without the passphrase. If you forget it, the encrypted data is permanently inaccessible. Store your passphrase separately and securely."
       },
       {
         "question": "Is the encrypted output compatible with other tools?",
-        "answer": "Yes. This tool uses standard AES-256-GCM with PBKDF2 and standard key derivation parameters. The output includes all necessary metadata (salt, IV, iterations) in the ciphertext, making it compatible with other standard AES-GCM implementations."
+        "answer": "The primitives are standard (PBKDF2-HMAC-SHA256, AES-256-GCM, a 16-byte salt, and a 12-byte IV), but the JSON envelope is this tool's own format. Another implementation must read the v, iter, salt, iv, and data fields, Base64-decode them, and use the same parameters. It is not a drop-in format for OpenSSL or generic AES tools."
+      },
+      {
+        "question": "What do the iteration count and salt do?",
+        "answer": "PBKDF2 stretches your passphrase into a key; more iterations make each guess slower. The random salt ensures the same passphrase produces a different key on every encryption, so precomputed tables do not help. Both are stored in the envelope so decryption can reproduce the key. This tool accepts iteration counts from 10,000 to 1,000,000 and rejects envelopes outside that range before deriving a key."
       },
       {
         "question": "What is the difference between encryption and encoding?",

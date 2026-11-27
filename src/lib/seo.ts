@@ -165,7 +165,7 @@ const TOOL_KEYWORDS: Record<string, string[]> = {
   "utf8-converter": ["utf8 encoder", "utf8 decoder", "unicode to utf8", "utf 8 converter", "escape utf8"],
   base32: ["base32 encoder", "base32 decoder", "base32 encode online", "base32 to text"],
   "checksum-calculator": ["checksum calculator online", "crc32 calculator", "md5 sha256 checksum", "sha3 checksum", "file checksum"],
-  "aes-encryption": ["aes encrypt online", "aes decrypt", "aes 256 encryption", "online encryption tool", "aes gcm cbc"],
+  "aes-encryption": ["aes encrypt online", "aes decrypt", "aes 256 encryption", "aes gcm encryption", "online encryption tool", "aes encryption without uploading"],
   "box-shadow-generator": ["box shadow generator", "css box shadow", "box shadow css generator", "shadow generator"],
   "border-radius-generator": ["border radius generator", "border radius css", "rounded corners generator", "border radius preview"],
   "cubic-bezier-editor": ["cubic bezier generator", "bezier curve editor", "css easing function", "cubic-bezier tool"],

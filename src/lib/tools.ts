@@ -953,7 +953,7 @@ export const TOOLS: ToolConfig[] = [
     name: "AES Encrypt / Decrypt",
     tagline: "AES-256-GCM encryption",
     description:
-      "Encrypt and decrypt text with AES-256-GCM and PBKDF2 key derivation. Produces a portable JSON envelope you can decrypt on any device.",
+      "Encrypt and decrypt text with AES-256-GCM and PBKDF2 key derivation. Produces a self-contained JSON envelope you can decrypt later on any device.",
     category: "Encode & Decode",
     icon: Lock,
     accent: "text-rose-600",
